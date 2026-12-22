@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Interaktywne laboratorium mechaniki kwantowej. Harmoniki sferyczne, tunelowanie, studnia potencjału, spin i interferencja.">
+<title>QuantumLab — interaktywne laboratorium mechaniki kwantowej</title>
+<link rel="stylesheet" href="style.css">
+<script src="physics.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#laboratorium">Przejdź do laboratorium</a>
+<header class="topbar">
+  <div class="top-inner">
+    <a class="brand" href="#poczatek"><span class="brand-symbol">Ψ</span><span>Quantum<span class="accent">Lab</span></span></a>
+    <nav class="top-nav" aria-label="Nawigacja główna"><a href="#laboratorium" data-go="harmoniki">Symulacje</a><a href="#zrodla">Literatura</a></nav>
+    <span class="lang">PL · Mechanika kwantowa</span><select id="mobileNav" class="mobile-nav" aria-label="Wybierz moduł"><option value="harmoniki">Harmoniki sferyczne</option><option value="tunel">Efekt tunelowy</option><option value="studnia">Studnia potencjału</option><option value="spin">Spin i Larmor</option><option value="interferencja">Dwie szczeliny</option></select>
+  </div>
+</header>
+<section class="hero" id="poczatek">
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="live-dot"></span> Interaktywne laboratorium</p>
+    <h1>Mechanika kwantowa<br><span class="gradient-text">w ruchu.</span></h1>
+    <p class="hero-description">Zmieniaj parametry, buduj superpozycje i obserwuj ewolucję stanów. Pięć eksperymentów łączy modele matematyczne z dynamiczną wizualizacją.</p>
+    <a class="button primary hero-button" href="#laboratorium" data-go="harmoniki">Otwórz laboratorium <span aria-hidden="true">→</span></a>
+    <div class="hero-facts"><span>5 symulacji</span><span>Modele analityczne i numeryczne</span></div>
+  </div>
+  <div class="hero-art">
+    <canvas id="heroCanvas" aria-label="Obracająca się wizualizacja harmoniki sferycznej Y₃². Kolor przedstawia fazę, promień moduł." role="img"></canvas>
+    <div class="hero-art-label"><strong>Y₃²(θ, φ)</strong><span>moduł i faza · obrót widoku</span></div>
+    <div class="phase-key" aria-hidden="true"><span>−π</span><i></i><span>π</span></div>
+  </div>
+</section>
+<main id="laboratorium" class="main">
+  <div class="lab-heading"><div><p class="eyebrow">Laboratorium</p><h2>Wybierz eksperyment</h2></div><p>Każdy moduł zawiera własne sterowanie i opis modelu.</p></div>
+  <nav class="module-tabs" aria-label="Moduły laboratorium">
+    <a href="#harmoniki" data-module="harmoniki"><span class="tab-symbol">Yℓᵐ</span><strong>Harmoniki sferyczne</strong><small>Geometria stanów</small></a>
+    <a href="#tunel" data-module="tunel"><span class="tab-symbol">ψ→</span><strong>Efekt tunelowy</strong><small>Przejście przez barierę</small></a>
+    <a href="#studnia" data-module="studnia"><span class="tab-symbol">Eₙ</span><strong>Studnia potencjału</strong><small>Superpozycja</small></a>
+    <a href="#spin" data-module="spin"><span class="tab-symbol">½</span><strong>Spin i Larmor</strong><small>Sfera Blocha</small></a>
+    <a href="#interferencja" data-module="interferencja"><span class="tab-symbol">λ</span><strong>Dwie szczeliny</strong><small>Interferencja</small></a>
+  </nav>
+
+  <section class="module" id="harmoniki" aria-labelledby="harm-title">
+    <div class="module-heading"><div><p class="section-kicker">Moment pędu orbitalnego</p><h2 id="harm-title">Harmoniki sferyczne</h2><p>Wizualizacja funkcji na sferze S² oraz ich znormalizowanych kombinacji liniowych.</p></div><div class="module-actions"><button class="button subtle mobile-jump" data-controls="harmoniki">Parametry ↓</button><button class="button subtle fullscreen" data-full="harmoniki">⛶ Pełny ekran</button></div></div>
+    <div class="sim-grid">
+      <aside class="control-card">
+        <h3>Stan kątowy</h3>
+        <div class="control"><label for="harmBasis">Baza</label><select id="harmBasis"><option value="complex">Zespolona Yℓᵐ</option><option value="real">Rzeczywista (tesseralna)</option></select></div>
+        <div id="harmTerms"></div>
+        <button class="button subtle wide" id="harmPreset">Przykład superpozycji</button>
+        <hr>
+        <div class="control"><label for="harmMode">Wizualizacja</label><select id="harmMode"><option value="phase">Moduł + faza</option><option value="density">Gęstość |Ψ|²</option><option value="real">Część rzeczywista</option><option value="imag">Część urojona</option></select></div>
+        <label class="check"><input type="checkbox" id="harmNodes" checked> Wyróżnij okolice węzłów na mapie</label>
+        <label class="check"><input type="checkbox" id="harmAuto" checked> Automatyczny obrót widoku</label>
+        <button class="button subtle wide" id="harmReset">Przywróć ustawienia</button>
+      <button class="button primary wide mobile-jump return-plot">Wróć do wykresu ↑</button></aside>
+      <div class="sim-content">
+        <div class="visual-card">
+          <div class="visual-header"><div><h3>Powierzchnia 3D</h3><span>Przeciągnij, aby obrócić · kółko myszy: zbliżenie</span></div><div class="mini-controls"><button id="harmZoomOut" title="Oddal" aria-label="Oddal">−</button><button id="harmZoomIn" title="Przybliż" aria-label="Przybliż">+</button></div></div>
+          <div class="canvas-wrap tall"><canvas id="harmCanvas" aria-label="Trójwymiarowa powierzchnia harmoniki sferycznej"></canvas></div>
+          <div class="visual-bottom"><div id="harmLegend" class="color-legend"></div><span>Promień przeskalowany do maksimum; nie jest współrzędną radialną orbitalu.</span></div>
+        </div>
+        <div class="two-col">
+          <div class="visual-card compact"><div class="visual-header"><h3>Mapa kątowa (φ, θ)</h3></div><div class="canvas-wrap small"><canvas id="harmMap" aria-label="Mapa kątowa harmoniki na sferze"></canvas></div></div>
+          <div class="readout"><h3>Stan znormalizowany</h3><span class="big-value" id="harmNorm">1,0000</span><span class="read-label">∫ |Ψ|² dΩ</span><p id="harmCoeffs" class="mono"></p><p id="harmStatus" class="muted" role="status"></p></div>
+        </div>
+      </div>
+    </div>
+    <details class="theory"><summary>Matematyka: definicja, baza i normalizacja</summary>
+      <div><p>Znormalizowane harmoniki z konwencją fazy Condona–Shortleya mają postać:</p><div class="formula">Yℓᵐ(θ, φ) = √[(2ℓ+1)/(4π) · (ℓ−m)!/(ℓ+m)!] Pℓᵐ(cos θ) eⁱᵐᵠ, &nbsp; m ≥ 0.</div><div class="formula">Yℓ⁻ᵐ = (−1)ᵐ (Yℓᵐ)*, &nbsp; ∫ (Yℓᵐ)* Yℓ′ᵐ′ dΩ = δℓℓ′ δₘₘ′.</div><p>W bazie rzeczywistej używamy Yℓ⁰, √2 Re(Yℓᵐ) dla m&gt;0 i √2 Im(Yℓ<sup>|m|</sup>) dla m&lt;0. Dla kombinacji Ψ = Σ cⱼYⱼ współczynniki przy identycznych indeksach są najpierw sumowane, a następnie dzielone przez √Σ|cⱼ|². Promień powierzchni oznacza wybraną wielkość kątową. Kolor oznacza fazę, znak albo gęstość zależnie od trybu. Obrót to zmiana kamery, a nie fizyczny obrót stanu.</p><a href="https://dlmf.nist.gov/14.30" target="_blank" rel="noopener">NIST DLMF §14.30 – definicje i własności</a></div>
+    </details>
+  </section>
+  <section class="module" id="tunel" aria-labelledby="tun-title" hidden>
+    <div class="module-heading"><div><p class="section-kicker">Ewolucja równania Schrödingera</p><h2 id="tun-title">Efekt tunelowy</h2><p>Rozpraszanie znormalizowanego pakietu Gaussa na jednej lub dwóch barierach.</p></div><div class="module-actions"><button class="button subtle mobile-jump" data-controls="tunel">Parametry ↓</button><button class="button subtle fullscreen" data-full="tunel">⛶ Pełny ekran</button></div></div>
+    <div class="sim-grid">
+      <aside class="control-card">
+        <h3>Układ i pakiet</h3>
+        <p class="micro">Jednostki bezwymiarowe: ℏ = 1, masa odniesienia = 1. Zmiana parametrów inicjuje pakiet od nowa.</p>
+        <div class="control"><label for="tunType">Potencjał V(x)</label><select id="tunType"><option value="single">Jedna bariera</option><option value="double">Dwie bariery</option></select></div>
+        <div id="tunSliders"></div>
+        <div class="control"><label for="tunSpeed">Tempo animacji</label><select id="tunSpeed"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
+        <button class="button subtle wide" id="tunPreset">Przykład: dwie bariery</button>
+        <button class="button subtle wide" id="tunDefaults">Ustawienia domyślne</button>
+      <button class="button primary wide mobile-jump return-plot">Wróć do wykresu ↑</button></aside>
+      <div class="sim-content">
+        <div class="visual-card"><div class="visual-header"><div><h3>Ewolucja pakietu falowego</h3><span>Gęstość |ψ|² (lewa oś) · potencjał V (prawa oś)</span></div><span class="pill" id="tunTime">t = 0,00</span></div>
+          <div class="canvas-wrap chart"><canvas id="tunCanvas" aria-label="Gęstość prawdopodobieństwa i potencjały"></canvas></div>
+          <div class="playbar"><button class="button primary" id="tunPlay">▶ Start</button><button id="tunPause">Ⅱ Pauza</button><button id="tunStep">Krok</button><button id="tunReset">↺ Reset</button><span id="tunStatus" role="status" class="micro"></span></div>
+        </div>
+        <div class="metric-grid three">
+          <div class="metric"><span>Po lewej P<sub>L</sub></span><strong id="tunR">—</strong><i class="meter"><b id="tunRBar"></b></i></div>
+          <div class="metric"><span>W obszarze bariery P<sub>M</sub></span><strong id="tunM">—</strong><i class="meter pink"><b id="tunMBar"></b></i></div>
+          <div class="metric"><span>Po prawej P<sub>R</sub></span><strong id="tunT">—</strong><i class="meter blue"><b id="tunTBar"></b></i></div>
+        </div>
+        <div class="two-col">
+          <div class="visual-card compact"><div class="visual-header"><h3>Bilans prawdopodobieństwa</h3></div><div class="canvas-wrap small"><canvas id="tunHistory" aria-label="Prawdopodobieństwa w trzech obszarach w czasie"></canvas></div></div>
+          <div class="readout"><h3>Kontrola numeryczna</h3><span id="tunNorm" class="big-value">—</span><span class="read-label">Norma ∫ |ψ|² dx</span><p>Energia początkowa: <strong id="tunEnergy">—</strong></p><p class="muted" id="tunError"></p></div>
+        </div>
+        <div class="visual-card compact"><div class="visual-header"><div><h3>Widmo transmisji T(E)</h3><span>Rozwiązanie stacjonarne dla fali płaskiej · linia fioletowa: energia początkowa pakietu</span></div><span class="pill" id="tunPlane">T(E₀) = —</span></div><div class="canvas-wrap small"><canvas id="tunSpectrum" aria-label="Współczynnik transmisji stacjonarnej w funkcji energii"></canvas></div></div>
+      </div>
+    </div>
+    <details class="theory"><summary>Matematyka: tunelowanie, metoda numeryczna i ograniczenia</summary><div><div class="formula">i ∂ψ/∂t = Hψ, &nbsp; H = −(1/2m) ∂²/∂x² + V(x).</div><p>Start: ψ(x, 0) ∝ exp[−(x+12)²/(4σ²) + ikx]. Pakiet jest znormalizowany na siatce. Rozwiązujemy równanie metodą Cranka–Nicolsona z centralną różnicą drugiej pochodnej:</p><div class="formula">(I + iΔt H/2) ψⁿ⁺¹ = (I − iΔt H/2) ψⁿ.</div><p>Siatka: 1201 punktów na [−42, 42], Δx = 0,07, Δt = 0,006, warunki Dirichleta. Metoda zachowuje normę dyskretną do błędów zaokrągleń. Obszary po lewej, między skrajnymi krawędziami barier i po prawej sumują się do całkowitej normy. Dopiero po rozdzieleniu pakietów P<sub>L</sub> i P<sub>R</sub> przybliżają współczynniki odbicia i transmisji. Dwie bariery mogą dawać rezonanse transmisji; wynik dla pakietu uśrednia różne energie. Dodatkowy wykres T(E) wyznaczamy z macierzy przejścia dla stacjonarnej fali płaskiej. Bardzo wąskie rezonanse mogą leżeć między próbkami krzywej. Symulacja zatrzymuje się przed istotnym dotarciem do sztucznych brzegów lub po t = 12. To obliczenie modelowe, nie pomiar.</p></div></details>
+  </section>
+  <section class="module" id="studnia" aria-labelledby="well-title" hidden>
+    <div class="module-heading"><div><p class="section-kicker">Stany własne i superpozycja</p><h2 id="well-title">Nieskończona studnia potencjału</h2><p>Buduj kombinację stanów stacjonarnych i obserwuj jej rzeczywistą ewolucję fazową.</p></div><div class="module-actions"><button class="button subtle mobile-jump" data-controls="studnia">Parametry ↓</button><button class="button subtle fullscreen" data-full="studnia">⛶ Pełny ekran</button></div></div>
+    <div class="sim-grid">
+      <aside class="control-card"><h3>Stan początkowy</h3><p class="micro">ℏ = m = 1. Współczynniki są automatycznie normalizowane.</p><div id="wellSliders"></div><div id="wellTerms"></div>
+        <button class="button subtle wide" id="wellPreset">Superpozycja n = 1 i n = 2</button><button class="button subtle wide" id="wellEigen">Stan własny n = 2</button><hr><label class="check"><input type="checkbox" id="wellReal" checked> Re(ψ)</label><label class="check"><input type="checkbox" id="wellImag" checked> Im(ψ)</label><label class="check"><input type="checkbox" id="wellMean" checked> Położenie średnie ⟨x⟩</label>
+      <button class="button primary wide mobile-jump return-plot">Wróć do wykresu ↑</button></aside>
+      <div class="sim-content">
+        <div class="visual-card"><div class="visual-header"><div><h3>Funkcja falowa i gęstość</h3><span>Oddzielne osie wartości · x ∈ [0, L]</span></div><span class="pill" id="wellTime">t = 0,00</span></div><div class="canvas-wrap chart"><canvas id="wellCanvas" aria-label="Ewolucja części rzeczywistej i urojonej oraz gęstości prawdopodobieństwa"></canvas></div><div class="playbar"><button class="button primary" id="wellPlay">▶ Start</button><button id="wellPause">Ⅱ Pauza</button><button id="wellReset">↺ Reset</button><label class="inline-range">t <input id="wellSeek" type="range" min="0" max="25" step=".05" value="0" aria-label="Czas ewolucji"></label></div></div>
+        <div class="metric-grid three"><div class="metric"><span>⟨E⟩</span><strong id="wellEnergy">—</strong></div><div class="metric"><span>⟨x⟩</span><strong id="wellX">—</strong></div><div class="metric"><span>Norma ∫ |ψ|² dx</span><strong id="wellNorm">—</strong></div></div>
+        <div class="visual-card compact"><div class="visual-header"><div><h3>Widmo energii i obsadzenia</h3><span>Długość kolorowego odcinka odpowiada prawdopodobieństwu pomiaru Eₙ.</span></div></div><div class="canvas-wrap energy"><canvas id="wellLevels" aria-label="Poziomy energetyczne i prawdopodobieństwa ich obsadzenia"></canvas></div></div>
+      </div>
+    </div>
+    <details class="theory"><summary>Matematyka: rozwiązanie analityczne i wartość oczekiwana</summary><div><div class="formula">φₙ(x) = √(2/L) sin(nπx/L), &nbsp; Eₙ = n²π²/(2L²), &nbsp; n = 1, 2, …</div><div class="formula">ψ(x,t) = Σ cₙ φₙ(x)e⁻ⁱᴱⁿᵗ, &nbsp; Σ |cₙ|² = 1.</div><div class="formula">⟨E⟩ = Σ |cₙ|² Eₙ, &nbsp; ⟨x⟩ = ∫₀ᴸ x|ψ(x,t)|² dx.</div><p>Własności i czas obliczane są analitycznie, a całki po x metodą trapezów. W stanie własnym |ψ|² nie zależy od czasu; w ogólnej superpozycji pojawiają się człony interferencyjne. Jednostki bezwymiarowe, ℏ=m=1. Ściany idealnie nieprzenikalne.</p><a href="https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2016/a565b327f85c7721b18f1074dbd69ede_MIT8_04S16_LecNotes11.pdf" target="_blank" rel="noopener">B. Zwiebach, MIT — Infinite Square Well (PDF)</a></div></details>
+  </section>
+  <section class="module" id="spin" aria-labelledby="spin-title" hidden>
+    <div class="module-heading"><div><p class="section-kicker">Dynamika układu dwupoziomowego</p><h2 id="spin-title">Spin i precesja Larmora</h2><p>Obrót wektora Blocha elektronu w jednorodnym polu magnetycznym oraz pomiar spinu.</p></div><div class="module-actions"><button class="button subtle mobile-jump" data-controls="spin">Parametry ↓</button><button class="button subtle fullscreen" data-full="spin">⛶ Pełny ekran</button></div></div>
+    <div class="sim-grid">
+      <aside class="control-card"><h3>Pole i stan początkowy</h3><p class="micro">Elektron w polu stałym; pomijamy sprzężenie orbitalne.</p><div id="spinSliders"></div><div class="control"><label for="spinAxis">Oś analizatora Stern–Gerlacha</label><select id="spinAxis"><option value="z">z</option><option value="x">x</option><option value="y">y</option><option value="B">kierunek B</option></select></div><label class="check"><input type="checkbox" id="spinAuto"> Obracaj kamerę</label><button class="button subtle wide" id="spinDefaults">Przywróć ustawienia</button><button class="button primary wide mobile-jump return-plot">Wróć do wykresu ↑</button></aside>
+      <div class="sim-content">
+        <div class="visual-card"><div class="visual-header"><div><h3>Sfera Blocha</h3><span>Przeciągnij sferę · turkus: stan · fiolet: B · linia: tor precesji</span></div><span class="pill" id="spinTime">t = 0,00 ns</span></div><div class="canvas-wrap tall"><canvas id="spinCanvas" aria-label="Sfera Blocha z wektorem stanu i kierunkiem pola magnetycznego"></canvas></div><div class="playbar"><button class="button primary" id="spinPlay">▶ Start</button><button id="spinPause">Ⅱ Pauza</button><button id="spinReset">↺ Reset</button><label class="inline-range">t <input id="spinSeek" type="range" min="0" max="100" step=".1" value="0" aria-label="Czas w nanosekundach"></label></div></div>
+        <div class="metric-grid three"><div class="metric"><span>f Larmora</span><strong id="spinFreq">—</strong><small>MHz</small></div><div class="metric"><span>P(+ℏ/2)</span><strong id="spinPlus">—</strong></div><div class="metric"><span>P(−ℏ/2)</span><strong id="spinMinus">—</strong></div></div>
+        <div class="two-col"><div class="visual-card compact"><div class="visual-header"><div><h3>Wirtualny analizator spinu</h3><span>Pomiar w wybranej osi · schemat statystyczny</span></div></div><div class="canvas-wrap small"><canvas id="spinSG" aria-label="Schemat rozdzielenia wyników Stern–Gerlacha"></canvas></div></div><div class="readout"><h3>Seria pomiarów</h3><p class="muted">Pomiar zatrzymuje czas. Każda próba dotyczy nowej, identycznie przygotowanej kopii stanu.</p><div class="data-line"><span>+ℏ/2</span><strong id="spinCountP">0</strong></div><div class="data-line"><span>−ℏ/2</span><strong id="spinCountM">0</strong></div><div class="button-row"><button id="spinOne">1 pomiar</button><button class="button primary" id="spinMany">100 pomiarów</button><button id="spinClear">Wyczyść</button></div></div></div>
+      </div>
+    </div>
+    <details class="theory"><summary>Matematyka: Hamiltonian, precesja i pomiary</summary><div><div class="formula">H = −γₑ B · S, &nbsp; γₑ ≈ −1,76086 × 10¹¹ rad/(s·T).</div><div class="formula">r(t) = R<sub>B̂</sub>(−γₑ|B|t)r(0), &nbsp; |r| = 1, &nbsp; f = |γₑ||B|/(2π).</div><div class="formula">P(±ℏ/2 wzdłuż n̂) = [1 ± r · n̂]/2.</div><p>Wektor Blocha to reprezentacja znormalizowanego czystego stanu spinowego; nie jest klasyczną osią obracającej się cząstki. R<sub>B̂</sub> to obrót Rodriguesa. Analizator przedstawia idealny pomiar projekcyjny, nie obliczenie rzeczywistych trajektorii naładowanego elektronu w niejednorodnym polu. W praktycznym doświadczeniu Stern–Gerlacha stosowano neutralne atomy.</p><a href="https://physics.nist.gov/cgi-bin/cuu/Value?gammae" target="_blank" rel="noopener">NIST CODATA 2022 – wartość |γₑ|</a></div></details>
+  </section>
+  <section class="module" id="interferencja" aria-labelledby="slit-title" hidden>
+    <div class="module-heading"><div><p class="section-kicker">Dyfrakcja i statystyka detekcji</p><h2 id="slit-title">Eksperyment z dwiema szczelinami</h2><p>Od amplitudy fali do pojedynczych zdarzeń na ekranie — model Fraunhofera.</p></div><div class="module-actions"><button class="button subtle mobile-jump" data-controls="interferencja">Parametry ↓</button><button class="button subtle fullscreen" data-full="interferencja">⛶ Pełny ekran</button></div></div>
+    <div class="sim-grid">
+      <aside class="control-card"><h3>Geometria układu</h3><p class="micro">Dwie jednakowe szczeliny, spójna fala de Broglie’a, jednorodna detekcja w wybranym oknie.</p><div id="slitSliders"></div><div class="control"><label for="slitRate">Detekcje na sekundę</label><select id="slitRate"><option value="40">40</option><option value="150" selected>150</option><option value="600">600</option></select></div><label class="check"><input type="checkbox" id="slitWave" checked> Animuj schemat frontów falowych</label><button class="button subtle wide" id="slitDefaults">Przywróć ustawienia</button><button class="button primary wide mobile-jump return-plot">Wróć do wykresu ↑</button></aside>
+      <div class="sim-content">
+        <div class="visual-card"><div class="visual-header"><div><h3>Układ doświadczalny</h3><span>Animacja poglądowa frontów, nie w skali geometrycznej</span></div><span class="pill">Dalekie pole</span></div><div class="canvas-wrap apparatus"><canvas id="slitSetup" aria-label="Schemat dwóch szczelin i frontów falowych"></canvas></div></div>
+        <div class="visual-card"><div class="visual-header"><div><h3>Ekran detekcji</h3><span>Położenie poprzeczne y w µm · pionowa pozycja umowna, wzdłuż szczelin</span></div><span class="pill" id="slitCount">0 zdarzeń</span></div><div class="canvas-wrap detector"><canvas id="slitScreen" aria-label="Pojedyncze zdarzenia detekcji na ekranie"></canvas></div><div class="canvas-wrap small plot-flush"><canvas id="slitPlot" aria-label="Teoretyczny rozkład prawdopodobieństwa oraz histogram detekcji"></canvas></div><div class="playbar"><button class="button primary" id="slitPlay">▶ Start</button><button id="slitPause">Ⅱ Pauza</button><button id="slitMany">+ 500 zdarzeń</button><button id="slitClear">↺ Wyczyść</button></div></div>
+        <div class="metric-grid three"><div class="metric"><span>Odstęp prążków ≈ λD/d</span><strong id="slitFringe">—</strong><small>µm</small></div><div class="metric"><span>Długość fali</span><strong id="slitLambda">—</strong><small>nm</small></div><div class="metric"><span>Liczba Fresnela (d+a)²/(λD)</span><strong id="slitFresnel">—</strong></div></div>
+      </div>
+    </div>
+    <details class="theory"><summary>Matematyka: obwiednia dyfrakcyjna, faza i statystyka</summary><div><div class="formula">I(y) ∝ sinc²(πa sin θ/λ) · cos²(πd sin θ/λ + δ/2), &nbsp; sin θ = y/√(D²+y²).</div><p>a – szerokość szczeliny, d – odległość ich środków, λ – długość fali, D – odległość ekranu, δ – faza względna. Przybliżenie Fraunhofera jest zasadne dla małej liczby Fresnela. Współrzędne punktów losujemy z dyskretnego rozkładu intensywności znormalizowanego w oknie detektora, a histogram pokazuje odsetek zdarzeń w poszczególnych przedziałach. Pomiar drogi przez szczelinę nie jest modelowany. Animacja schematu nie jest rozwiązaniem pełnego równania falowego w przestrzeni.</p><a href="https://openstax.org/books/university-physics-volume-3/pages/4-3-double-slit-diffraction" target="_blank" rel="noopener">OpenStax, University Physics — Double-Slit Diffraction</a></div></details>
+  </section>
+</main>
+<footer id="zrodla">
+  <div class="footer-inner"><div><span class="footer-brand">Quantum<span class="accent">Lab</span></span><p>Modele edukacyjne mechaniki kwantowej.<br>Wszystkie obliczenia wykonuje lokalnie przeglądarka.</p></div><div><h3>Literatura</h3><a href="https://dlmf.nist.gov/14.30" target="_blank" rel="noopener">NIST DLMF – harmoniki sferyczne</a><a href="https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2016/pages/lecture-notes/" target="_blank" rel="noopener">MIT OCW – Quantum Physics I</a><a href="https://physics.nist.gov/cgi-bin/cuu/Value?gammae" target="_blank" rel="noopener">NIST CODATA – współczynnik żyromagnetyczny elektronu</a><a href="https://openstax.org/books/university-physics-volume-3/pages/4-3-double-slit-diffraction" target="_blank" rel="noopener">OpenStax – dyfrakcja na dwóch szczelinach</a></div><a class="button subtle" href="#poczatek">↑ Na górę</a></div>
+</footer>
+</body>
+</html>
